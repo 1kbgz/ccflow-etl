@@ -22,6 +22,13 @@ def _rss_mb() -> float | None:
         return None
 
 
+def _model_name(context: ModelEvaluationContext) -> str:
+    """The evaluated model's class name, beneath any evaluators layered over it."""
+    while isinstance(context.model, EvaluatorBase) and isinstance(context.context, ModelEvaluationContext):
+        context = context.context
+    return type(context.model).__name__
+
+
 def _max_rss_mb() -> float:
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     # Bytes on macOS, kilobytes on Linux.
@@ -61,7 +68,7 @@ class MemoryProfileEvaluator(EvaluatorBase):
         finally:
             self._depth -= 1
             self._calls += 1
-            self._models[type(context.model).__name__] += 1
+            self._models[_model_name(context)] += 1
             if self._calls % self.every == 0 or self._depth == 0:
                 self.report()
 
