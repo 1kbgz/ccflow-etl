@@ -74,3 +74,13 @@ def test_memory_profile_config_adds_the_evaluator_to_the_cli_stack():
         LoggingEvaluator,
         MemoryProfileEvaluator,
     ]
+
+
+def test_memory_profile_names_the_model_behind_other_evaluators(caplog):
+    evaluator = MemoryProfileEvaluator(every=1000)
+    stack = MultiEvaluator(evaluators=[MemoryCacheEvaluator(), LoggingEvaluator(), evaluator])
+
+    with caplog.at_level(logging.INFO, logger=evaluator.logger_name):
+        RetainingModel()(GenericContext(value=0), _options={"evaluator": stack, "cacheable": True})
+
+    assert [record.report["models"] for record in caplog.records if hasattr(record, "report")] == [{"RetainingModel": 1}]
