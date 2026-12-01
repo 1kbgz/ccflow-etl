@@ -1,0 +1,12 @@
+# @package cli.model.evaluator
+
+# The default CLI evaluators plus a CPU profile of the whole run, saved under output; cprofile slows evaluation.
+evaluators:
+  - _target_: ccflow.evaluators.GraphEvaluator
+  - _target_: ccflow.evaluators.MemoryCacheEvaluator
+  - _target_: ccflow.evaluators.LoggingEvaluator
+    reporter:
+      _target_: ccflow.utils.reporting.LoggingReporter
+  - _target_: ccflow_etl.CPUProfileEvaluator
+    backend: pyinstrument
+    output: file:///tmp/ccflow-profiles
