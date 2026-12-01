@@ -30,6 +30,7 @@ classifiers = [
 
 dependencies = [
     "ccflow>=0.9.0",
+    "ccflow-fsspec>=0.1.0",
     "hydra-core",
     "lerna",
     "pydantic",
@@ -47,6 +48,10 @@ fsspec = [
     "fsspec",
     "fsspec-data>=0.2.4",
 ]
+profile = [
+    "memray; sys_platform != 'win32'",
+    "pyinstrument",
+]
 develop = [
     "build",
     "bump-my-version",
@@ -58,7 +63,9 @@ develop = [
     "mdformat",
     "mdformat-myst",
     "mdformat-tables>=1",
+    "memray; sys_platform != 'win32'",
     "polars",
+    "pyinstrument",
     "pytest",
     "pytest-cov",
     "ruff",
