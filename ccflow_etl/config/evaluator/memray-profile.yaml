@@ -1,0 +1,11 @@
+# @package cli.model.evaluator
+
+# The default CLI evaluators plus a Memray capture of the whole run, saved under output; slows evaluation.
+evaluators:
+  - _target_: ccflow.evaluators.GraphEvaluator
+  - _target_: ccflow.evaluators.MemoryCacheEvaluator
+  - _target_: ccflow.evaluators.LoggingEvaluator
+    reporter:
+      _target_: ccflow.utils.reporting.LoggingReporter
+  - _target_: ccflow_etl.MemrayProfileEvaluator
+    output: file:///tmp/ccflow-profiles
