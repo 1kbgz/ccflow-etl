@@ -24,7 +24,9 @@ class ObservedCache(MemoryCacheEvaluator):
     _events: list = PrivateAttr(default_factory=list)
 
     def __call__(self, context: ModelEvaluationContext) -> ResultType:
-        if context.fn != "__call__":
+        from partitions import Partition, StageContext
+
+        if context.fn != "__call__" or not isinstance(context.context, Partition):
             return super().__call__(context)
         started = perf_counter()
         cacheable = context.options.get("cacheable") and not context.options.get("volatile")
@@ -38,7 +40,7 @@ class ObservedCache(MemoryCacheEvaluator):
             result = super().__call__(context)
             value = getattr(result, "value", {})
             event.update(status=value.get("status", "succeeded"), artifact=value.get("key"), retries=value.get("retry_summary", {}).get("retried", 0))
-            if hasattr(result, "resumed_bytes"):
+            if isinstance(context.context, StageContext) and hasattr(result, "resumed_bytes"):
                 event.update(resumed_bytes=result.resumed_bytes, artifact=context.context.key)
             return result
         except BaseException as error:
@@ -159,7 +161,9 @@ def main():
                 print(json.dumps(result))
         elif args.mode == "explain":
             task = load_registry(cfg)[cfg.callable]
-            task.context_type.model_validate(OmegaConf.to_container(cfg, resolve=True)["context"])
+            config = OmegaConf.to_container(cfg, resolve=True)
+            assert isinstance(config, dict)
+            task.context_type.model_validate(config["context"])
             print(json.dumps({"callable": cfg.callable, "model": type(task).__name__, "context_type": task.context_type.__name__}))
         else:
             run(cfg)

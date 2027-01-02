@@ -147,11 +147,18 @@ class Quality(BaseModel):
     checks: list[str]
 
 
+Check = Literal["sample", "nonempty"]
+
+
+def default_checks() -> list[Check]:
+    return ["sample", "nonempty"]
+
+
 class Curate(CallableModel):
     source: InputDataset
     output: ShardedDataset
     block_bytes: int = Field(default=65536, gt=0)
-    checks: list[Literal["sample", "nonempty"]] = Field(default_factory=lambda: ["sample", "nonempty"])
+    checks: list[Check] = Field(default_factory=default_checks)
     version: str = "1"
 
     @Flow.deps
