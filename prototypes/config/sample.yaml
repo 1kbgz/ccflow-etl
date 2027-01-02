@@ -1,0 +1,41 @@
+defaults:
+  - _self_
+
+callable: /task
+root: .
+business:
+  _target_: partitions.HolidayCalendar
+  interval: 1B
+  holidays: []
+context:
+  start_datetime: "2026-01-01"
+  end_datetime: "2026-01-02"
+  calendar: 1D
+  direction: forward
+  template:
+    date: ${context.start_datetime}
+chunk_size: 4
+report: ${root}/runs
+task:
+  _target_: partitions.Curate
+  checks: [sample, nonempty]
+  source:
+    _target_: partitions.InputDataset
+    name: raw
+    format: csv
+    key_template: "raw/{date}/{shard}.csv"
+    store: ${.producer.store}
+    producer:
+      _target_: partitions.Stage
+      workspace: ${root}/staging
+      store:
+        _target_: ccflow_etl.LocalFileOutput
+        path: ${root}
+  output:
+    _target_: partitions.ShardedDataset
+    name: samples
+    schema_version: "1"
+    key_template: "curated/{date}/{shard}.parquet"
+    store:
+      _target_: ccflow_etl.LocalFileOutput
+      path: ${root}
